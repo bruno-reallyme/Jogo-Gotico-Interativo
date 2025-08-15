@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cripta Interativa – Literatura Gótica</title>
+  <meta name="description" content="Jogo gótico e sombrio com quiz, sons de corvos, ambientação interativa e links para universoreallyme.com.br" />
+  <!-- Tipografias de clima gótico -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg0:#0b0b10; --bg1:#12121a; --bg2:#1a1a25; --ink:#e9e4d7; --muted:#b9b1a0; --acid:#7f1d1d; --accent:#8b5cf6; --glow:#9ca3af;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; color:var(--ink); background: radial-gradient(1200px 600px at 20% 10%, #161622 0%, #0c0c12 60%, #05050a 100%), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="%2315151e" opacity="0.6"><path d="M16 0h1v32h-1z"/><path d="M0 16h32v1H0z"/></g></svg>');
+      font-family:'IM Fell DW Pica', serif; line-height:1.5; overflow-x:hidden;
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:28px 16px 120px;}
+    header{position:relative; padding:24px 16px 32px; border-bottom:1px solid #222;}
+    h1{font-family:'Cinzel', serif; letter-spacing:1px; margin:0 0 8px; font-size:clamp(28px, 4vw, 52px); text-shadow:0 0 18px rgba(139,92,246,.2)}
+    .tag{display:inline-block; margin-top:6px; font-variant:small-caps; letter-spacing:.12em; color:var(--muted)}
+    .cta{margin-top:16px; display:flex; gap:12px; flex-wrap:wrap}
+    .btn{cursor:pointer; border:1px solid #2a2a3a; background:linear-gradient(180deg, #1b1b27, #12121b); color:var(--ink); padding:10px 16px; border-radius:14px; font-family:'Cinzel', serif; font-size:14px; transition:.2s transform, .2s box-shadow; box-shadow:0 0 0 rgba(0,0,0,0)}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 20px rgba(0,0,0,.35), 0 0 16px rgba(139,92,246,.25)}
+    .btn.ghost{background:transparent}
+    .grid{display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); margin-top:28px}
+    .card{position:relative; padding:18px; border:1px solid #202030; border-radius:18px; background:linear-gradient(180deg, rgba(30,30,42,.6), rgba(16,16,24,.6)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+    .card h3{font-family:'Cinzel', serif; margin:0 0 8px; letter-spacing:.5px}
+    .small{color:var(--muted); font-size:.95rem}
+
+    /* Ilustração decorativa: corvos e vela (SVG inline) */
+    .scene{position:relative; border:1px solid #232334; border-radius:22px; overflow:hidden; min-height:260px; background: radial-gradient(900px 400px at 80% 0%, rgba(139,92,246,.08), transparent 70%), linear-gradient(180deg, rgba(15,15,24,.7), rgba(7,7,12,.8)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"><g fill="%23171724" opacity="0.85"><path d="M0 350h800v50H0z"/><circle cx="700" cy="80" r="2"/><circle cx="710" cy="110" r="1"/><circle cx="680" cy="90" r="1"/></g></svg>');}
+    .sky{position:absolute; inset:0; pointer-events:none}
+    .raven{position:absolute; width:120px; opacity:.9; filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)); animation:float 6s ease-in-out infinite}
+    .raven:nth-child(1){left:6%; top:18%; animation-delay:0s}
+    .raven:nth-child(2){left:24%; top:10%; transform:scale(.9) rotate(-6deg); animation-delay:1.4s}
+    .raven:nth-child(3){right:12%; top:16%; transform:scale(1.05) rotate(4deg); animation-delay:.7s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(1deg)}}
+
+    .meter{height:10px; background:#131320; border-radius:999px; overflow:hidden; border:1px solid #2a2a3a;}
+    .meter>div{height:100%; width:0%; background:linear-gradient(90deg, #8b5cf6, #7f1d1d); transition:width .5s ease}
+
+    /* Quiz */
+    .quiz .q{margin-top:16px}
+    .quiz .answers{display:grid; gap:10px; margin-top:10px}
+    .quiz .answers button{padding:10px 12px; border-radius:12px; border:1px solid #2a2a3a; background:#151520; color:var(--ink); text-align:left}
+    .quiz .answers button.correct{border-color:#2f7d32}
+    .quiz .answers button.wrong{border-color:#7f1d1d}
+
+    /* Rodapé */
+    footer{margin-top:40px; padding:24px; border-top:1px solid #232334; text-align:center; color:var(--muted)}
+    a{color:#c4b5fd; text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Acessibilidade */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Cripta Interativa — Um Jogo Gótico</h1>
+      <div class="tag">Sombras, corvos e segredos literários</div>
+      <div class="cta">
+        <button id="soundToggle" class="btn" aria-pressed="false" title="Ativar/Desativar som">🔊 Ativar Sons</button>
+        <button id="caw" class="btn ghost" title="Ouvir um corvo">🪶 Corvo</button>
+        <button id="ambience" class="btn ghost" title="Névoa sonora">🌫️ Ambiente</button>
+        <button id="flashlight" class="btn ghost" title="Lanterna">🕯️ Lanterna</button>
+        <a class="btn" href="https://universoreallyme.com.br" target="_blank" rel="noopener">🌌 Visite universoreallyme.com.br</a>
+      </div>
+    </header>
+
+    <!-- Cena com corvos SVG -->
+    <section class="scene" aria-label="Cemitério com corvos e vela">
+      <svg class="sky" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="moon" cx="70%" cy="20%" r="30%">
+            <stop offset="0%" stop-color="#e9e4d7"/>
+            <stop offset="70%" stop-color="#bdb6a6" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#0b0b10" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="580" cy="70" r="80" fill="url(#moon)"/>
+      </svg>
+      <!-- Três corvos (silhuetas) -->
+      <svg class="raven" viewBox="0 0 128 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#0f0f18" d="M6 50c8-8 24-12 42-10l10-6 10-10 13 1 14 5 19-4-7 10 10 8-9 1-7 6-6 3-20 2-21 3-22-1z"/><circle cx="83" cy="26" r="2" fill="#e9e4d7"/></svg>
+      <svg class="raven" viewBox="0 0 128 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#11111c" d="M6 50c8-8 24-12 42-10l10-6 10-10 13 1 14 5 19-4-7 10 10 8-9 1-7 6-6 3-20 2-21 3-22-1z"/><circle cx="83" cy="26" r="2" fill="#e9e4d7"/></svg>
+      <svg class="raven" viewBox="0 0 128 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#0e0e16" d="M6 50c8-8 24-12 42-10l10-6 10-10 13 1 14 5 19-4-7 10 10 8-9 1-7 6-6 3-20 2-21 3-22-1z"/><circle cx="83" cy="26" r="2" fill="#e9e4d7"/></svg>
+    </section>
+
+    <section class="grid" aria-label="Cartas e quiz">
+      <article class="card">
+        <h3>Prólogo da Cripta</h3>
+        <p class="small">Caminhe em silêncio. Clique em <strong>Corvo</strong> para ouvi-lo; ative a <strong>Lanterna</strong> para revelar segredos escondidos. Complete o <strong>Quiz Sombrio</strong> e desbloqueie a <em>Cripta de Citações</em>.</p>
+        <div class="meter" aria-label="Progresso do quiz" title="Progresso">
+          <div id="progress"></div>
+        </div>
+      </article>
+
+      <article class="card quiz" id="quiz">
+        <h3>Quiz Sombrio</h3>
+        <div id="quizBody"></div>
+        <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+          <button id="next" class="btn">Próxima</button>
+          <span id="status" class="small"></span>
+        </div>
+      </article>
+
+      <article class="card" id="lore" aria-live="polite">
+        <h3>Cripta de Citações</h3>
+        <p class="small" id="loreText">Vença 5 enigmas para abrir a cripta…</p>
+      </article>
+
+      <article class="card">
+        <h3>Selo “NUNCA MAIS”</h3>
+        <p class="small">Homenagem a Poe e à tradição que ecoa em novas vozes. Descubra mais no meu universo: <a href="https://universoreallyme.com.br" target="_blank" rel="noopener">universoreallyme.com.br</a>.</p>
+      </article>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Universo Reallyme — Entre corvos e velas, a palavra permanece.
+    </footer>
+  </div>
+
+  <script>
+    // Utilitários
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+    // Estado do jogo
+    const state = {
+      idx: 0,
+      score: 0,
+      answered: false,
+      unlocked: false
+    };
+
+    // Banco de perguntas (temas góticos e sombrios)
+    const QUESTIONS = [
+      {
+        q: 'Quem escreveu "O Corvo" ("The Raven"), poema que imortalizou o refrão "Nunca mais"?',
+        options: ['H. P. Lovecraft', 'Edgar Allan Poe', 'Mary Shelley', 'Bram Stoker'],
+        correct: 1
+      },
+      {
+        q: 'Em qual romance a criação confronta seu criador numa meditação sobre vida, culpa e ciência?',
+        options: ['Frankenstein', 'Drácula', 'O Médico e o Monstro', 'Carmilla'],
+        correct: 0
+      },
+      {
+        q: 'Qual destas obras é um marco do gótico vitoriano com o vampiro como metáfora de contágio e desejo?',
+        options: ['O Castelo de Otranto', 'Drácula', 'A Volta do Parafuso', 'Jane Eyre'],
+        correct: 1
+      },
+      {
+        q: 'A expressão "horror cósmico" está mais ligada a qual autor?',
+        options: ['Clive Barker', 'H. P. Lovecraft', 'Gustavo Adolfo Bécquer', 'Machado de Assis'],
+        correct: 1
+      },
+      {
+        q: 'Qual elemento NÃO é típico da estética gótica clássica?',
+        options: ['Ruínas e castelos', 'Velas e sombras', 'Paisagens ensolaradas e bucólicas', 'Nevoeiro e cemitérios'],
+        correct: 2
+      },
+      {
+        q: 'Em "O Gato Preto", a culpa é figurada por qual animal?',
+        options: ['Um corvo', 'Um cão', 'Um gato', 'Uma serpente'],
+        correct: 2
+      }
+    ];
+
+    const lorePool = [
+      '“Tudo o que vemos ou parecemos não é senão um sonho dentro de um sonho.” — Poe',
+      '“Cuidado com a ciência que esquece o coração.” — ecos de Mary Shelley',
+      '“A noite tem dentes. E, às vezes, sussurra nossos nomes.”',
+      '“Ler gótico é acender uma vela em um salão de sombras.”',
+      '“As ruínas conhecem histórias que os vivos preferem calar.”'
+    ];
+
+    // Renderização do Quiz
+    function renderQuestion(){
+      const body = $('#quizBody');
+      const q = QUESTIONS[state.idx];
+      const p = document.createElement('div');
+      p.className = 'q';
+      p.innerHTML = `<div>${state.idx+1}. ${q.q}</div>`;
+
+      const answers = document.createElement('div');
+      answers.className = 'answers';
+      q.options.forEach((opt, i)=>{
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.addEventListener('click', ()=> chooseAnswer(i, btn));
+        answers.appendChild(btn);
+      });
+
+      body.innerHTML = '';
+      body.append(p, answers);
+      $('#status').textContent = '';
+      state.answered = false;
+      updateProgress();
+    }
+
+    function chooseAnswer(i, btn){
+      if(state.answered) return;
+      const q = QUESTIONS[state.idx];
+      const buttons = $$('#quiz .answers button');
+      buttons.forEach(b=>b.disabled = true);
+      state.answered = true;
+      if(i === q.correct){
+        btn.classList.add('correct');
+        state.score++;
+        $('#status').textContent = '✔️ Correto. As sombras sorriem para você.';
+        reward();
+      } else {
+        btn.classList.add('wrong');
+        buttons[q.correct]?.classList.add('correct');
+        $('#status').textContent = '✖️ Errou… mas na cripta, o erro também ensina.';
+      }
+      updateProgress();
+    }
+
+    function next(){
+      state.idx++;
+      if(state.idx >= QUESTIONS.length){
+        endGame();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function updateProgress(){
+      const pct = Math.round((state.idx + (state.answered?1:0)) / QUESTIONS.length * 100);
+      $('#progress').style.width = pct + '%';
+    }
+
+    function endGame(){
+      $('#quizBody').innerHTML = `<p class="small">FIM DO QUIZ. Pontuação: <strong>${state.score}/${QUESTIONS.length}</strong></p>`;
+      $('#next').disabled = true;
+      if(state.score >= 5 && !state.unlocked){
+        unlockLore();
+      }
+    }
+
+    function reward(){
+      // Pequena faísca visual
+      const s = document.createElement('span');
+      s.textContent = '✨';
+      s.style.position='absolute'; s.style.right='18px'; s.style.top='18px';
+      s.style.filter='drop-shadow(0 0 12px rgba(203,213,225,.8))';
+      const card = $('#quiz');
+      card.appendChild(s);
+      setTimeout(()=> s.remove(), 600);
+    }
+
+    function unlockLore(){
+      state.unlocked = true;
+      const t = lorePool.map(line=>`<li>${line}</li>`).join('');
+      $('#loreText').innerHTML = `<strong>Cripta aberta!</strong>\n<ul>${t}</ul>\n<p class="small">Quer mais? Desça ao portal: <a href="https://universoreallyme.com.br" target="_blank" rel="noopener">universoreallyme.com.br</a></p>`;
+      // toque de sinos suave
+      bell();
+    }
+
+    // ===================== SOM =====================
+    let audioCtx = null; let masterGain; let ambienceGain; let on = false;
+
+    function ensureAudio(){
+      if(audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain(); masterGain.gain.value = 0.8; masterGain.connect(audioCtx.destination);
+      ambienceGain = audioCtx.createGain(); ambienceGain.gain.value = 0.0; ambienceGain.connect(masterGain);
+      makeAmbience();
+    }
+
+    function makeAmbience(){
+      // Ruído de vento/neblina
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i=0; i<bufferSize; i++){ data[i] = (Math.random()*2-1) * 0.25; }
+      const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer; noise.loop = true;
+      const filter = audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=600;
+      noise.connect(filter); filter.connect(ambienceGain);
+      noise.start();
+    }
+
+    function toggleSound(){
+      ensureAudio();
+      on = !on;
+      $('#soundToggle').setAttribute('aria-pressed', String(on));
+      $('#soundToggle').textContent = on ? '🔇 Silenciar' : '🔊 Ativar Sons';
+      ambienceGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      ambienceGain.gain.linearRampToValueAtTime(on?0.15:0.0, audioCtx.currentTime + 0.6);
+    }
+
+    function ravenCaw(){
+      ensureAudio();
+      if(!on) toggleSound();
+      // Um "caw" sintético: burst de ruído + pitch sweep que lembra um corvo
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createOscillator(); src.type='square'; src.frequency.setValueAtTime(180, now);
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0, now);
+      g.gain.linearRampToValueAtTime(0.6, now+0.02);
+      g.gain.exponentialRampToValueAtTime(0.05, now+0.18);
+      const f = audioCtx.createBiquadFilter(); f.type='bandpass'; f.Q.value=8; f.frequency.setValueAtTime(900, now);
+      src.connect(f); f.connect(g); g.connect(masterGain);
+      src.start(now); src.stop(now+0.22);
+
+      // clique seco (bico)
+      const click = audioCtx.createBufferSource();
+      const buf = audioCtx.createBuffer(1, 256, audioCtx.sampleRate);
+      const d = buf.getChannelData(0); d[0] = 1; for(let i=1;i<d.length;i++) d[i] *= 0;
+      click.buffer = buf; const g2 = audioCtx.createGain(); g2.gain.value=0.12; click.connect(g2); g2.connect(masterGain); click.start();
+    }
+
+    function bell(){
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(660, now);
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0, now);
+      g.gain.linearRampToValueAtTime(0.4, now+0.02); g.gain.exponentialRampToValueAtTime(0.0001, now+1.6);
+      const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2000;
+      o.connect(f); f.connect(g); g.connect(masterGain); o.start(now); o.stop(now+1.7);
+    }
+
+    // Lanterna: spotlight seguindo o mouse
+    let spotlight = null;
+    function toggleFlashlight(){
+      if(spotlight){ spotlight.remove(); spotlight = null; return; }
+      spotlight = document.createElement('div');
+      spotlight.style.position='fixed'; spotlight.style.pointerEvents='none'; spotlight.style.inset='0';
+      spotlight.style.background='radial-gradient(200px 200px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.1), rgba(0,0,0,.9) 60%)';
+      document.body.appendChild(spotlight);
+      window.addEventListener('mousemove', e=>{
+        spotlight.style.setProperty('--mx', e.clientX+'px');
+        spotlight.style.setProperty('--my', e.clientY+'px');
+      }, {passive:true});
+    }
+
+    // Eventos UI
+    $('#next').addEventListener('click', next);
+    $('#soundToggle').addEventListener('click', toggleSound);
+    $('#caw').addEventListener('click', ravenCaw);
+    $('#ambience').addEventListener('click', ()=>{ if(!audioCtx) ensureAudio(); if(!on) toggleSound(); ambienceGain.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime+0.4); });
+    $('#flashlight').addEventListener('click', toggleFlashlight);
+
+    // Inicialização
+    renderQuestion();
+    $('#year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
